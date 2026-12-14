@@ -36,8 +36,7 @@ func OnGuildCreate(worker *worker.Context, e events.GuildCreate) {
 
 	sinceJoin := time.Since(e.JoinedAt)
 
-	// Wider than the intro window so a re-add processed late still clears the purge queue,
-	// but bounded so an identify flood does not issue a delete for every guild.
+	// Catches re-adds processed late without a delete per guild on every identify flood
 	if sinceJoin < 30*24*time.Hour {
 		if err := dbclient.Client.GuildLeaveTime.Delete(ctx, e.Guild.Id); err != nil {
 			sentry.Error(err)
