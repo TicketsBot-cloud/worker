@@ -17,7 +17,7 @@ require (
 	github.com/TicketsBot-cloud/archiverclient v0.0.0-20251015181023-f0b66a074704
 	github.com/TicketsBot-cloud/common v0.0.0-20261125211506-1dc1b3403cad
 	github.com/TicketsBot-cloud/database v0.0.0-20261125210836-e9dee689b8ff
-	github.com/TicketsBot-cloud/gdl v0.0.0-20261217221237-89153a3f0149
+	github.com/TicketsBot-cloud/gdl v0.0.0-20261218210438-3c1e1709bab9
 	github.com/caarlos0/env/v10 v10.0.0
 	github.com/elliotchance/orderedmap v1.8.0
 	github.com/getsentry/sentry-go v0.32.0
