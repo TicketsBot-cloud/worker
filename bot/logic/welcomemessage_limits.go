@@ -14,9 +14,10 @@ import (
 )
 
 const (
-	v2TextDisplayBudget = 4000
-	v2AnswerFloor       = 200
-	buttonLabelLimit    = 80
+	v2TextDisplayBudget      = 4000
+	v2AnswerFloor            = 200
+	buttonLabelLimit         = 80
+	menuItemDescriptionLimit = 100
 
 	embedFieldValueLimit = 1024
 	embedTotalLimit      = 6000

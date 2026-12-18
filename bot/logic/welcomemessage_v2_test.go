@@ -132,6 +132,58 @@ func TestTransformComponentText(t *testing.T) {
 	require.Nil(t, transformComponentText(nil, componentTextTransform{}))
 }
 
+func TestTransformComponentTextOverflowMenu(t *testing.T) {
+	long := strings.Repeat("é", 110)
+	menu := `{"type":25,"groups":[{"label":"Links","components":[` +
+		`{"type":26,"style":3,"label":"Docs %user%","url":"%avatar_url%","description":"For %user%"},` +
+		`{"type":26,"style":3,"label":"Site","url":"https://example.com/%user%","description":"%blank%"},` +
+		`{"type":26,"style":3,"label":"` + long + `","url":"https://example.com","description":"` + long + `"}]}]}`
+	button := `{"type":2,"style":5,"label":"` + long + `","url":"https://example.com"}`
+	panel := &database.Panel{
+		WelcomeMessageUsesComponentsV2: true,
+		WelcomeMessageComponents:       strPtr(`[{"type":1,"components":[` + menu + `,` + button + `]},{"type":9,"components":[{"type":10,"content":"hi"}],"accessory":` + menu + `}]`),
+	}
+
+	tree, err := welcomeV2Tree(panel, true)
+	require.NoError(t, err)
+
+	got := transformComponentText(tree, componentTextTransform{
+		Text:  identityString,
+		Label: strings.NewReplacer("%user%", "LABEL", "%blank%", "").Replace,
+		Url:   func(s string) string { return strings.ReplaceAll(s, "%avatar_url%", "AVATAR") },
+	})
+
+	require.Equal(t, strings.Repeat("é", buttonLabelLimit), got[0].ComponentData.(component.ActionRow).Components[1].ComponentData.(component.Button).Label)
+
+	menus := func(tree []component.Component) []component.OverflowMenu {
+		return []component.OverflowMenu{
+			tree[0].ComponentData.(component.ActionRow).Components[0].ComponentData.(component.OverflowMenu),
+			tree[1].ComponentData.(component.Section).Accessory.ComponentData.(component.OverflowMenu),
+		}
+	}
+
+	for _, m := range menus(got) {
+		require.Equal(t, "Links", *m.Groups[0].Label)
+		items := m.Groups[0].Components
+		require.Equal(t, "Docs LABEL", items[0].Label)
+		require.Equal(t, "For LABEL", *items[0].Description)
+		require.Equal(t, "AVATAR", *items[0].Url)
+		require.Equal(t, "Site", items[1].Label)
+		require.Nil(t, items[1].Description)
+		require.Equal(t, "https://example.com/%user%", *items[1].Url, "only the avatar placeholder is resolved in URLs")
+		require.Equal(t, strings.Repeat("é", buttonLabelLimit), items[2].Label)
+		require.Equal(t, strings.Repeat("é", menuItemDescriptionLimit), *items[2].Description)
+	}
+
+	for _, m := range menus(tree) {
+		require.Equal(t, "Docs %user%", m.Groups[0].Components[0].Label)
+		require.Equal(t, "For %user%", *m.Groups[0].Components[0].Description)
+		require.Equal(t, "%avatar_url%", *m.Groups[0].Components[0].Url)
+	}
+
+	require.Equal(t, []string{"hi"}, textDisplayContents(tree), "menu items don't count toward the text display budget")
+}
+
 func TestWithDefaultAvatar(t *testing.T) {
 	opener := user.User{Id: 80351110224678912}
 	custom := "https://cdn.discordapp.com/avatars/80351110224678912/abc.webp?size=256"

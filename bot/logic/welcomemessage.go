@@ -217,7 +217,7 @@ func sendWelcomeMessageV2(
 			return DoPlaceholderSubstitutions(ctx, s, cmd.Worker(), ticket, additionalPlaceholders)
 		},
 		Label: func(s string) string {
-			return truncateRunes(DoPlainTextPlaceholderSubstitutions(ctx, s, cmd.Worker(), ticket, additionalPlaceholders), buttonLabelLimit)
+			return DoPlainTextPlaceholderSubstitutions(ctx, s, cmd.Worker(), ticket, additionalPlaceholders)
 		},
 		Url: func(s string) string {
 			return withDefaultAvatar(s, replaceAvatarPlaceholder(cmd.Worker(), ticket, s), ticket.UserId)
@@ -344,12 +344,36 @@ func transformComponentTextOne(c component.Component, t componentTextTransform) 
 		data.Components = transformComponentText(data.Components, t)
 		return component.BuildActionRow(data.Components...)
 	case component.Button:
-		data.Label = expandOrKeepRaw(data.Label, t.Label(data.Label))
+		data.Label = expandOrKeepRaw(data.Label, truncateRunes(t.Label(data.Label), buttonLabelLimit))
 		if data.Url != nil {
 			resolved := t.Url(*data.Url)
 			data.Url = &resolved
 		}
 		return component.BuildButton(data)
+	case component.OverflowMenu:
+		groups := make([]component.OverflowMenuGroup, len(data.Groups))
+		for i, group := range data.Groups {
+			items := make([]component.MenuActionItem, len(group.Components))
+			for j, item := range group.Components {
+				item.Label = expandOrKeepRaw(item.Label, truncateRunes(t.Label(item.Label), buttonLabelLimit))
+				if item.Description != nil {
+					if description := truncateRunes(t.Label(*item.Description), menuItemDescriptionLimit); strings.TrimSpace(description) != "" {
+						item.Description = &description
+					} else {
+						item.Description = nil
+					}
+				}
+				if item.Url != nil {
+					resolved := t.Url(*item.Url)
+					item.Url = &resolved
+				}
+				items[j] = item
+			}
+			group.Components = items
+			groups[i] = group
+		}
+		data.Groups = groups
+		return component.BuildOverflowMenu(data)
 	case component.Thumbnail:
 		data.Media.Url = t.Url(data.Media.Url)
 		return component.BuildThumbnail(data)

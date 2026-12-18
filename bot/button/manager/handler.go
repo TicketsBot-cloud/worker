@@ -55,6 +55,13 @@ func HandleInteraction(ctx context.Context, manager *ComponentInteractionManager
 		return false
 	}
 
+	// A menu action item click runs the button handlers, and ButtonContext asserts button data.
+	if data.Data.Type() == component.ComponentMenuActionItem {
+		data.Data.IMessageComponentInteractionData = interaction.ButtonInteractionData{
+			MessageComponentInteractionBaseData: data.Data.AsMenuActionItem().MessageComponentInteractionBaseData,
+		}
+	}
+
 	var cc cmdregistry.InteractionContext
 	switch data.Data.Type() {
 	case component.ComponentButton:
