@@ -86,6 +86,7 @@ func TestWelcomeV2Tree(t *testing.T) {
 
 func TestTransformComponentText(t *testing.T) {
 	linkUrl := "https://example.com/%user%"
+	small := component.ThumbnailSizeSmall
 	tree := []component.Component{
 		component.BuildContainer(component.Container{
 			Components: []component.Component{
@@ -93,7 +94,7 @@ func TestTransformComponentText(t *testing.T) {
 					Components: []component.Component{
 						component.BuildTextDisplay(component.TextDisplay{Content: "section %user%"}),
 					},
-					Accessory: component.BuildThumbnail(component.Thumbnail{Media: component.UnfurledMediaItem{Url: "%avatar_url%"}}),
+					Accessory: component.BuildThumbnail(component.Thumbnail{Media: component.UnfurledMediaItem{Url: "%avatar_url%"}, Size: &small}),
 				}),
 				component.BuildActionRow(
 					component.BuildButton(component.Button{Label: "Docs %user%", Style: component.ButtonStyleLink, Url: &linkUrl}),
@@ -115,6 +116,7 @@ func TestTransformComponentText(t *testing.T) {
 	section := container.Components[0].ComponentData.(component.Section)
 	require.Equal(t, "section TEXT", section.Components[0].ComponentData.(component.TextDisplay).Content)
 	require.Equal(t, "AVATAR", section.Accessory.ComponentData.(component.Thumbnail).Media.Url)
+	require.Equal(t, &small, section.Accessory.ComponentData.(component.Thumbnail).Size)
 
 	button := container.Components[1].ComponentData.(component.ActionRow).Components[0].ComponentData.(component.Button)
 	require.Equal(t, "Docs LABEL", button.Label)
