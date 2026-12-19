@@ -17,6 +17,7 @@ const (
 	v2TextDisplayBudget      = 4000
 	v2AnswerFloor            = 200
 	buttonLabelLimit         = 80
+	collapsibleItemTextLimit = 100
 	menuItemDescriptionLimit = 100
 
 	embedFieldValueLimit = 1024

@@ -374,6 +374,22 @@ func transformComponentTextOne(c component.Component, t componentTextTransform) 
 		}
 		data.Groups = groups
 		return component.BuildOverflowMenu(data)
+	case component.Collapsible:
+		items := make([]component.CollapsibleItem, len(data.Items))
+		for i, item := range data.Items {
+			item.Label = expandOrKeepRaw(item.Label, truncateRunes(t.Label(item.Label), collapsibleItemTextLimit))
+			if item.Description != nil {
+				if description := truncateRunes(t.Label(*item.Description), collapsibleItemTextLimit); strings.TrimSpace(description) != "" {
+					item.Description = &description
+				} else {
+					item.Description = nil
+				}
+			}
+			item.Components = transformComponentText(item.Components, t)
+			items[i] = item
+		}
+		data.Items = items
+		return component.BuildCollapsible(data)
 	case component.Thumbnail:
 		data.Media.Url = t.Url(data.Media.Url)
 		return component.BuildThumbnail(data)

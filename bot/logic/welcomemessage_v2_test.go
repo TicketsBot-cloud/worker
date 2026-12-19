@@ -184,6 +184,59 @@ func TestTransformComponentTextOverflowMenu(t *testing.T) {
 	require.Equal(t, []string{"hi"}, textDisplayContents(tree), "menu items don't count toward the text display budget")
 }
 
+func TestTransformComponentTextCollapsible(t *testing.T) {
+	long := strings.Repeat("é", 110)
+	collapsible := `{"type":24,"id":3,"items":[` +
+		`{"label":"Docs %user%","description":"For %user%","expanded":true,"components":[{"type":10,"content":"in %user%"},{"type":9,"components":[{"type":10,"content":"section"}],"accessory":{"type":11,"media":{"url":"%avatar_url%"}}}]},` +
+		`{"label":"` + long + `","description":"` + long + `","components":[{"type":10,"content":"long"}]},` +
+		`{"label":"Site","description":" %blank% ","components":[{"type":14}]}]}`
+	panel := &database.Panel{
+		WelcomeMessageUsesComponentsV2: true,
+		WelcomeMessageComponents:       strPtr(`[` + collapsible + `,{"type":17,"components":[` + collapsible + `]}]`),
+	}
+
+	tree, err := welcomeV2Tree(panel, true)
+	require.NoError(t, err)
+
+	got := transformComponentText(tree, componentTextTransform{
+		Text:  func(s string) string { return strings.ReplaceAll(s, "%user%", "TEXT") },
+		Label: strings.NewReplacer("%user%", "LABEL", "%blank%", "").Replace,
+		Url:   func(s string) string { return strings.ReplaceAll(s, "%avatar_url%", "AVATAR") },
+	})
+
+	collapsibles := func(tree []component.Component) []component.Collapsible {
+		return []component.Collapsible{
+			tree[0].ComponentData.(component.Collapsible),
+			tree[1].ComponentData.(component.Container).Components[0].ComponentData.(component.Collapsible),
+		}
+	}
+
+	for _, c := range collapsibles(got) {
+		require.Equal(t, 3, *c.Id)
+		items := c.Items
+		require.Equal(t, "Docs LABEL", items[0].Label)
+		require.Equal(t, "For LABEL", *items[0].Description)
+		require.True(t, *items[0].Expanded)
+		require.Equal(t, "in TEXT", items[0].Components[0].ComponentData.(component.TextDisplay).Content)
+		require.Equal(t, "AVATAR", items[0].Components[1].ComponentData.(component.Section).Accessory.ComponentData.(component.Thumbnail).Media.Url)
+		require.Equal(t, strings.Repeat("é", collapsibleItemTextLimit), items[1].Label)
+		require.Equal(t, strings.Repeat("é", collapsibleItemTextLimit), *items[1].Description)
+		require.Nil(t, items[1].Expanded)
+		require.Equal(t, "Site", items[2].Label)
+		require.Nil(t, items[2].Description)
+		require.Equal(t, component.ComponentSeparator, items[2].Components[0].Type)
+	}
+
+	for _, c := range collapsibles(tree) {
+		require.Equal(t, "Docs %user%", c.Items[0].Label)
+		require.Equal(t, "For %user%", *c.Items[0].Description)
+		require.Equal(t, "in %user%", c.Items[0].Components[0].ComponentData.(component.TextDisplay).Content)
+		require.Equal(t, " %blank% ", *c.Items[2].Description)
+	}
+
+	require.Equal(t, []string{"in %user%", "section", "long", "in %user%", "section", "long"}, textDisplayContents(tree), "item labels and descriptions don't count toward the text display budget")
+}
+
 func TestWithDefaultAvatar(t *testing.T) {
 	opener := user.User{Id: 80351110224678912}
 	custom := "https://cdn.discordapp.com/avatars/80351110224678912/abc.webp?size=256"
@@ -283,6 +336,10 @@ func countComponents(components []component.Component) int {
 			n += countComponents(d.Components)
 		case component.Section:
 			n += countComponents(d.Components) + 1
+		case component.Collapsible:
+			for _, item := range d.Items {
+				n += countComponents(item.Components)
+			}
 		}
 	}
 	return n
@@ -792,8 +849,9 @@ func TestUpdateWelcomeMessageClaimButton(t *testing.T) {
 	classic := func(toggle string) string {
 		return `{"id":"2","channel_id":"1","embeds":[{"title":"welcome"}],"components":[` + row(toggle) + `]}`
 	}
+	collapsible := `{"type":24,"items":[{"label":"FAQ","description":"d","expanded":true,"components":[{"type":10,"content":"x"}]}]}`
 	v2 := func(toggle string) string {
-		return `{"id":"2","channel_id":"1","flags":32768,"components":[{"type":10,"content":"welcome"},` + row(toggle) + `]}`
+		return `{"id":"2","channel_id":"1","flags":32768,"components":[{"type":10,"content":"welcome"},` + collapsible + `,` + row(toggle) + `]}`
 	}
 
 	tests := []struct {
@@ -821,6 +879,10 @@ func TestUpdateWelcomeMessageClaimButton(t *testing.T) {
 
 			components := patches[0]["components"].([]any)
 			require.Equal(t, []string{"close", tt.want}, rowCustomIds(t, components[len(components)-1]))
+
+			var sent struct{ Components []any }
+			require.NoError(t, json.Unmarshal([]byte(tt.msg), &sent))
+			require.Equal(t, sent.Components[:len(sent.Components)-1], components[:len(components)-1])
 		})
 	}
 }

@@ -234,6 +234,18 @@ func TestBuildWelcomeV2ComponentsBudget(t *testing.T) {
 			wantTemplateCut: true,
 		},
 		{
+			name: "text inside a collapsible item is trimmed",
+			template: []component.Component{
+				textDisplay(strings.Repeat("a", 3000)),
+				component.BuildCollapsible(component.Collapsible{Items: []component.CollapsibleItem{
+					{Label: strings.Repeat("l", collapsibleItemTextLimit), Components: []component.Component{textDisplay(strings.Repeat("b", 3000))}},
+				}}),
+			},
+			answers:         []string{"answer"},
+			wantAnswers:     1,
+			wantTemplateCut: true,
+		},
+		{
 			name:        "no answers",
 			template:    []component.Component{textDisplay("welcome")},
 			answers:     nil,
@@ -414,6 +426,9 @@ func TestTransformComponentTextKeepsRawWhenBlank(t *testing.T) {
 			component.BuildButton(component.Button{Label: "%nickname%", CustomId: "a"}),
 			component.BuildButton(component.Button{Label: "", CustomId: "emoji-only"}),
 		),
+		component.BuildCollapsible(component.Collapsible{Items: []component.CollapsibleItem{
+			{Label: "%nickname%", Components: []component.Component{textDisplay("hi")}},
+		}}),
 	}
 
 	blank := func(s string) string { return strings.ReplaceAll(s, "%nickname%", " ") }
@@ -425,6 +440,7 @@ func TestTransformComponentTextKeepsRawWhenBlank(t *testing.T) {
 	row := got[2].ComponentData.(component.ActionRow)
 	require.Equal(t, "%nickname%", row.Components[0].ComponentData.(component.Button).Label)
 	require.Equal(t, "", row.Components[1].ComponentData.(component.Button).Label)
+	require.Equal(t, "%nickname%", got[3].ComponentData.(component.Collapsible).Items[0].Label)
 }
 
 func TestExpandOrKeepRaw(t *testing.T) {
