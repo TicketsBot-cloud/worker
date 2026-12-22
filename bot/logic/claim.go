@@ -34,7 +34,7 @@ func (e AlreadyClaimedError) Error() string {
 	return fmt.Sprintf("ticket already claimed by %d", e.ClaimerId)
 }
 
-// ClaimTicket TODO: Keep /add members
+// ClaimTicket records the claim, if the ticket is unclaimed, and applies the channel changes.
 func ClaimTicket(ctx context.Context, cmd registry.CommandContext, ticket database.Ticket, userId uint64) error {
 	if ticket.ChannelId == nil {
 		return errors.New("channel ID is nil")
@@ -105,6 +105,14 @@ func ApplyClaim(ctx context.Context, cmd registry.CommandContext, ticket databas
 
 		if currentChannel.IsObfuscated() {
 			return permissionwrapper.ErrChannelObfuscated
+		}
+	}
+
+	// Claiming replaces every overwrite, so carry over anyone added to the ticket
+	if newOverwrites != nil {
+		newOverwrites, err = KeepAddedAccess(ctx, ticket, panel, currentChannel.PermissionOverwrites, newOverwrites)
+		if err != nil {
+			return err
 		}
 	}
 
@@ -189,6 +197,12 @@ func UnclaimTicket(ctx context.Context, cmd registry.CommandContext, ticket data
 	}
 
 	overwrites, err := CreateOverwrites(ctx, cmd, ticket.UserId, panel, ch.ParentId.Value)
+	if err != nil {
+		return err
+	}
+
+	// Unclaiming replaces every overwrite, so carry over anyone added to the ticket
+	overwrites, err = KeepAddedAccess(ctx, ticket, panel, ch.PermissionOverwrites, overwrites)
 	if err != nil {
 		return err
 	}
