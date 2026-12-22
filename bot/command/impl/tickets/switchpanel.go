@@ -259,17 +259,10 @@ func (SwitchPanelCommand) Execute(ctx *cmdcontext.SlashCommandContext, panelId i
 		return
 	}
 
-	// Append additional ticket members to overwrites
-	members, err := dbclient.Client.TicketMembers.Get(ctx, ctx.GuildId(), ticket.Id)
-	if err != nil {
-		ctx.HandleError(err)
-		return
-	}
-
 	// Calculate new channel permissions
 	var overwrites []channel.PermissionOverwrite
 	if claimer == 0 {
-		overwrites, err = logic.CreateOverwrites(ctx.Context, ctx, ticket.UserId, &newPanel, newPanel.TargetCategory, members...)
+		overwrites, err = logic.CreateOverwrites(ctx.Context, ctx, ticket.UserId, &newPanel, newPanel.TargetCategory)
 		if err != nil {
 			ctx.HandleError(err)
 			return
@@ -284,7 +277,7 @@ func (SwitchPanelCommand) Execute(ctx *cmdcontext.SlashCommandContext, panelId i
 
 		// If nil, calculate the base permissions and pin the claimer at the user level
 		if overwrites == nil {
-			overwrites, err = logic.CreateOverwrites(ctx.Context, ctx, ticket.UserId, &newPanel, newPanel.TargetCategory, members...)
+			overwrites, err = logic.CreateOverwrites(ctx.Context, ctx, ticket.UserId, &newPanel, newPanel.TargetCategory)
 			if err != nil {
 				ctx.HandleError(err)
 				return
@@ -298,6 +291,13 @@ func (SwitchPanelCommand) Execute(ctx *cmdcontext.SlashCommandContext, panelId i
 
 			overwrites = logic.UpsertMemberOverwrite(overwrites, claimerOverwrite)
 		}
+	}
+
+	// Switching replaces every overwrite, so carry over anyone added to the ticket
+	overwrites, err = logic.KeepAddedAccess(ctx.Context, ticket, &newPanel, currentChannel.PermissionOverwrites, overwrites)
+	if err != nil {
+		ctx.HandleError(err)
+		return
 	}
 
 	// Update channel permissions
