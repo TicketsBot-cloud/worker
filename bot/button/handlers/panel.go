@@ -87,7 +87,7 @@ func openPanelOrForm(ctx *context.ButtonContext, panel database.Panel, outOfHour
 	}
 
 	if !ok {
-		ctx.HandleError(errors.New("Form not found"))
+		ctx.HandleError(errors.New("form not found"))
 		return
 	}
 

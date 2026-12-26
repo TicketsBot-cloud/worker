@@ -13,6 +13,17 @@ const (
 	MentionableTypeRole
 )
 
+func (m MentionableType) String() string {
+	switch m {
+	case MentionableTypeUser:
+		return "member"
+	case MentionableTypeRole:
+		return "role"
+	default:
+		return "unknown"
+	}
+}
+
 func (m MentionableType) OverwriteType() channel.PermissionOverwriteType {
 	switch m {
 	case MentionableTypeUser:

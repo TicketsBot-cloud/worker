@@ -27,17 +27,17 @@ func OnGuildLeave(worker *worker.Context, e events.GuildDelete) {
 		statsd.Client.IncrementKey(statsd.KeyLeaves)
 
 		if worker.IsWhitelabel {
-			if err := dbclient.Client.WhitelabelGuilds.Delete(ctx, worker.BotId, e.Guild.Id); err != nil {
+			if err := dbclient.Client.WhitelabelGuilds.Delete(ctx, worker.BotId, e.Id); err != nil {
 				sentry.Error(err)
 			}
 		}
 
 		// Exclude from autoclose
-		if err := dbclient.Client.AutoCloseExclude.ExcludeAll(ctx, e.Guild.Id); err != nil {
+		if err := dbclient.Client.AutoCloseExclude.ExcludeAll(ctx, e.Id); err != nil {
 			sentry.Error(err)
 		}
 
-		if err := dbclient.Client.GuildLeaveTime.Set(ctx, e.Guild.Id); err != nil {
+		if err := dbclient.Client.GuildLeaveTime.Set(ctx, e.Id); err != nil {
 			sentry.Error(err)
 		}
 	}

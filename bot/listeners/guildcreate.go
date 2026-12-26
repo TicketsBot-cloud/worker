@@ -26,8 +26,8 @@ func OnGuildCreate(worker *worker.Context, e events.GuildCreate) {
 	defer cancel()
 
 	// check if guild is blacklisted
-	if blacklist.IsGuildBlacklisted(e.Guild.Id) {
-		if err := worker.LeaveGuild(e.Guild.Id); err != nil {
+	if blacklist.IsGuildBlacklisted(e.Id) {
+		if err := worker.LeaveGuild(e.Id); err != nil {
 			sentry.Error(err)
 		}
 
@@ -38,7 +38,7 @@ func OnGuildCreate(worker *worker.Context, e events.GuildCreate) {
 
 	// Catches re-adds processed late without a delete per guild on every identify flood
 	if sinceJoin < 30*24*time.Hour {
-		if err := dbclient.Client.GuildLeaveTime.Delete(ctx, e.Guild.Id); err != nil {
+		if err := dbclient.Client.GuildLeaveTime.Delete(ctx, e.Id); err != nil {
 			sentry.Error(err)
 		}
 	}
@@ -46,27 +46,27 @@ func OnGuildCreate(worker *worker.Context, e events.GuildCreate) {
 	if sinceJoin < time.Minute {
 		statsd.Client.IncrementKey(statsd.KeyJoins)
 
-		sendIntroMessage(ctx, worker, e.Guild, e.Guild.OwnerId)
+		sendIntroMessage(ctx, worker, e.Guild, e.OwnerId)
 
 		// find who invited the bot
-		if inviter := getInviter(worker, e.Guild.Id); inviter != 0 && inviter != e.Guild.OwnerId {
+		if inviter := getInviter(worker, e.Id); inviter != 0 && inviter != e.OwnerId {
 			sendIntroMessage(ctx, worker, e.Guild, inviter)
 		}
 
 		// Add guild owner as ticket admin
-		if err := dbclient.Client.Permissions.AddAdmin(ctx, e.Guild.Id, e.Guild.OwnerId); err != nil {
+		if err := dbclient.Client.Permissions.AddAdmin(ctx, e.Id, e.OwnerId); err != nil {
 			sentry.Error(err)
 		}
 
 		// Add roles with Administrator permission as bot admins by default
 		for _, role := range e.Roles {
 			// Don't add @everyone role, even if it has Administrator
-			if role.Id == e.Guild.Id {
+			if role.Id == e.Id {
 				continue
 			}
 
 			if permission.HasPermissionRaw(role.Permissions, permission.Administrator) {
-				if err := dbclient.Client.RolePermissions.AddAdmin(ctx, e.Guild.Id, role.Id); err != nil { // TODO: Bulk
+				if err := dbclient.Client.RolePermissions.AddAdmin(ctx, e.Id, role.Id); err != nil { // TODO: Bulk
 					sentry.Error(err)
 				}
 			}

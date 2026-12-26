@@ -36,7 +36,7 @@ func (h *AdminDebugServerEntitlementsHandler) Properties() registry.Properties {
 
 func (h *AdminDebugServerEntitlementsHandler) Execute(ctx *context.ButtonContext) {
 	// Extract guild ID from custom ID
-	guildId, err := strconv.ParseUint(strings.Replace(ctx.InteractionData.CustomId, "admin_debug_entitlements_", "", -1), 10, 64)
+	guildId, err := strconv.ParseUint(strings.ReplaceAll(ctx.InteractionData.CustomId, "admin_debug_entitlements_", ""), 10, 64)
 	if err != nil {
 		ctx.HandleError(err)
 		return
@@ -70,16 +70,16 @@ func (h *AdminDebugServerEntitlementsHandler) Execute(ctx *context.ButtonContext
 	// Build response for each entitlement
 	var response strings.Builder
 	for i, entitlement := range entitlements {
-		response.WriteString(fmt.Sprintf("### Entitlement %d\n", i+1))
+		fmt.Fprintf(&response, "### Entitlement %d\n", i+1)
 
 		// Subscription owner
 		if entitlement.UserId != nil {
 			subscriptionOwnerId := strconv.FormatUint(*entitlement.UserId, 10)
 			subscriptionOwner, err := ctx.Worker().GetUser(*entitlement.UserId)
 			if err == nil {
-				response.WriteString(fmt.Sprintf("**Subscription Owner:** `%s` - <@%s> (%s)\n", subscriptionOwner.Username, subscriptionOwnerId, subscriptionOwnerId))
+				fmt.Fprintf(&response, "**Subscription Owner:** `%s` - <@%s> (%s)\n", subscriptionOwner.Username, subscriptionOwnerId, subscriptionOwnerId)
 			} else {
-				response.WriteString(fmt.Sprintf("**Subscription Owner:** `Unknown` - <@%s> (%s)\n", subscriptionOwnerId, subscriptionOwnerId))
+				fmt.Fprintf(&response, "**Subscription Owner:** `Unknown` - <@%s> (%s)\n", subscriptionOwnerId, subscriptionOwnerId)
 			}
 		} else {
 			response.WriteString("**Subscription Owner:** `None`\n")
@@ -90,11 +90,11 @@ func (h *AdminDebugServerEntitlementsHandler) Execute(ctx *context.ButtonContext
 		if entitlement.ExpiresAt != nil {
 			expiresAt = fmt.Sprintf("<t:%d:f>, <t:%d:R>", entitlement.ExpiresAt.Unix(), entitlement.ExpiresAt.Unix())
 		}
-		response.WriteString(fmt.Sprintf("**Premium Expires:** %s\n", expiresAt))
+		fmt.Fprintf(&response, "**Premium Expires:** %s\n", expiresAt)
 
 		// SKU details
-		response.WriteString(fmt.Sprintf("**SKU ID:** ||`%s`||\n", entitlement.SkuId.String()))
-		response.WriteString(fmt.Sprintf("**SKU Priority:** `%d`\n", entitlement.SkuPriority))
+		fmt.Fprintf(&response, "**SKU ID:** ||`%s`||\n", entitlement.SkuId.String())
+		fmt.Fprintf(&response, "**SKU Priority:** `%d`\n", entitlement.SkuPriority)
 
 		// Add separator between entitlements
 		if i < len(entitlements)-1 {
@@ -102,7 +102,7 @@ func (h *AdminDebugServerEntitlementsHandler) Execute(ctx *context.ButtonContext
 		}
 	}
 
-	ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerRaw(
 			ctx,
 			customisation.Green,

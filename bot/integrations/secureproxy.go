@@ -77,7 +77,7 @@ func (p *SecureProxyClient) DoRequest(ctx context.Context, method, url string, h
 		return nil, errors.New("error proxying request")
 	}
 
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	if errorHeader := res.Header.Get("x-proxy-error"); errorHeader != "" {
 		return nil, errors.New(errorHeader)

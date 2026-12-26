@@ -61,7 +61,7 @@ func (AdminBlacklistCommand) Execute(ctx registry.CommandContext, guildIdRaw str
 	}
 
 	if isBlacklisted, blacklistReason, _ := dbclient.Client.ServerBlacklist.IsBlacklisted(ctx, guildId); isBlacklisted {
-		ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
+		_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
 			utils.BuildAdminContainerRaw(
 				ctx,
 				customisation.Orange,
@@ -111,7 +111,7 @@ func (AdminBlacklistCommand) Execute(ctx registry.CommandContext, guildIdRaw str
 		messageLines = append(messageLines, fmt.Sprintf("**Real Owner:** <@%d> (`%d`)", *realOwnerId, *realOwnerId))
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerRaw(
 			ctx,
 			customisation.Orange,

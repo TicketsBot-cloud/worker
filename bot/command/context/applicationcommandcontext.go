@@ -119,7 +119,7 @@ func (c *SlashCommandContext) ToErrorContext() errorcontext.WorkerErrorContext {
 func (c *SlashCommandContext) ReplyWith(response command.MessageResponse) (message.Message, error) {
 	//hasReplied := c.hasReplied.Swap(true)
 
-	if err := c.ReplyCounter.Try(); err != nil {
+	if err := c.Try(); err != nil {
 		return message.Message{}, err
 	}
 

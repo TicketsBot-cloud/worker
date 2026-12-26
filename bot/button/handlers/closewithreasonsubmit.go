@@ -30,7 +30,7 @@ func (h *CloseWithReasonSubmitHandler) Execute(ctx *context.ModalContext) {
 	reason, hasInput := ctx.GetInput("reason")
 	presets, hasSelect := ctx.GetValues("preset")
 	if !hasInput && !hasSelect {
-		ctx.HandleError(fmt.Errorf("Modal missing text input"))
+		ctx.HandleError(fmt.Errorf("modal missing text input"))
 		return
 	}
 
@@ -44,7 +44,7 @@ func (h *CloseWithReasonSubmitHandler) Execute(ctx *context.ModalContext) {
 
 	// This must be malicious
 	if len(reason) > 1024 {
-		ctx.HandleError(fmt.Errorf("Reason is too long"))
+		ctx.HandleError(fmt.Errorf("reason is too long"))
 		return
 	}
 

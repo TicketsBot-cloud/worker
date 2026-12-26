@@ -120,7 +120,7 @@ func openWithPanel(ctx *cmdcontext.SlashCommandContext, panel database.Panel) {
 	}
 
 	if panel.FormId == nil {
-		logic.OpenTicket(ctx.Context, ctx, &panel, panel.Title, nil, outOfHoursTitle, outOfHoursWarning, outOfHoursColour, database.TicketSourceCommand)
+		_, _ = logic.OpenTicket(ctx.Context, ctx, &panel, panel.Title, nil, outOfHoursTitle, outOfHoursWarning, outOfHoursColour, database.TicketSourceCommand)
 		return
 	}
 
@@ -150,7 +150,7 @@ func openWithPanel(ctx *cmdcontext.SlashCommandContext, panel database.Panel) {
 	handlers.FetchApiOptions(ctx, form, panel, inputs, inputOptions)
 
 	if len(inputs) == 0 {
-		logic.OpenTicket(ctx.Context, ctx, &panel, panel.Title, nil, outOfHoursTitle, outOfHoursWarning, outOfHoursColour, database.TicketSourceCommand)
+		_, _ = logic.OpenTicket(ctx.Context, ctx, &panel, panel.Title, nil, outOfHoursTitle, outOfHoursWarning, outOfHoursColour, database.TicketSourceCommand)
 	} else {
 		ctx.Modal(handlers.BuildFormModal(panel, form, inputs, inputOptions))
 	}

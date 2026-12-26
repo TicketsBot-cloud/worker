@@ -165,5 +165,5 @@ func (AdminWhitelabelDataCommand) Execute(ctx registry.CommandContext, userId ui
 		))
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents(components))
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents(components))
 }

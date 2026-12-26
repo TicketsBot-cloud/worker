@@ -127,7 +127,7 @@ func (AdminDebugServerCommand) Execute(ctx registry.CommandContext, raw string) 
 					message += fmt.Sprintf("\nReal Owner of Blacklisted Servers: `%d`", realCount)
 				}
 			}
-			ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
+			_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
 				utils.BuildAdminContainerRaw(
 					ctx,
 					customisation.Red,
@@ -407,5 +407,5 @@ func (AdminDebugServerCommand) Execute(ctx registry.CommandContext, raw string) 
 		components = append(components, component.BuildActionRow(conditionalButtons...))
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents(components))
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents(components))
 }

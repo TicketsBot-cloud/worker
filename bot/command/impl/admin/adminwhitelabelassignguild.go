@@ -68,7 +68,7 @@ func (AdminWhitelabelAssignGuildCommand) Execute(ctx registry.CommandContext, bo
 		return
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerRaw(
 			ctx,
 			customisation.Orange,

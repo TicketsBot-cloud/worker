@@ -124,7 +124,7 @@ outer:
 				}
 
 				nestedMap, ok := nested.(map[string]any)
-				if current == nil {
+				if !ok {
 					continue outer
 				}
 
@@ -150,9 +150,5 @@ func IsHeaderBlacklisted(name string) bool {
 		}
 	}
 
-	if name == config.Conf.WebProxy.AuthHeaderName {
-		return true
-	}
-
-	return false
+	return name == config.Conf.WebProxy.AuthHeaderName
 }

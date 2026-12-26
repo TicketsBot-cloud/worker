@@ -74,7 +74,8 @@ func (h *AddSupportHandler) Execute(ctx *context.ButtonContext) {
 		return
 	}
 
-	if mentionableType == context.MentionableTypeUser {
+	switch mentionableType {
+	case context.MentionableTypeUser:
 		ctx.ReplyRaw(customisation.Red, "Error", "Users in support teams are now deprecated. Please use roles instead.")
 		return
 
@@ -101,7 +102,7 @@ func (h *AddSupportHandler) Execute(ctx *context.ButtonContext) {
 			return
 		}
 		*/
-	} else if mentionableType == context.MentionableTypeRole {
+	case context.MentionableTypeRole:
 		if id == ctx.GuildId() {
 			ctx.Reply(customisation.Red, i18n.Error, i18n.MessageAddSupportEveryone)
 			return
@@ -116,7 +117,7 @@ func (h *AddSupportHandler) Execute(ctx *context.ButtonContext) {
 			ctx.HandleError(err)
 			return
 		}
-	} else {
+	default:
 		ctx.HandleError(fmt.Errorf("invalid mentionable type: %d", mentionableType))
 		return
 	}

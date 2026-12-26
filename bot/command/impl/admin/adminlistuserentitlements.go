@@ -76,7 +76,7 @@ func (AdminListUserEntitlementsCommand) Execute(ctx registry.CommandContext, use
 		innerComponents = append(innerComponents, component.BuildTextDisplay(component.TextDisplay{Content: value}))
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerWithComponents(
 			ctx,
 			customisation.Orange,

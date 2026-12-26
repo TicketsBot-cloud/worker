@@ -90,7 +90,7 @@ func (SetupCommand) Execute(ctx registry.CommandContext) {
 	case nil:
 		messageContent += fmt.Sprintf("\n✅ %s", i18n.GetMessageFromGuild(ctx.GuildId(), i18n.SetupAutoTranscriptChannelSuccess, transcriptChannel.Id))
 	default:
-		failed = true
+		embed.SetColorPtr(getColour(context.Background(), ctx.GuildId(), true))
 		messageContent += fmt.Sprintf("\n❌ %s", i18n.GetMessageFromGuild(ctx.GuildId(), i18n.SetupAutoTranscriptChannelFailure))
 	}
 

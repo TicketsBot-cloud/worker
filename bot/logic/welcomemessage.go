@@ -224,7 +224,7 @@ func doPlaceholderSubstitutions(
 				replacement := f(ctx, worker, ticket)
 
 				lock.Lock()
-				message = strings.Replace(message, formatted, replacement, -1)
+				message = strings.ReplaceAll(message, formatted, replacement)
 				lock.Unlock()
 
 				return nil
@@ -235,7 +235,7 @@ func doPlaceholderSubstitutions(
 	for placeholder, replacement := range additionalPlaceholders {
 		formatted := fmt.Sprintf("%%%s%%", placeholder)
 		lock.Lock()
-		message = strings.Replace(message, formatted, replacement, -1)
+		message = strings.ReplaceAll(message, formatted, replacement)
 		lock.Unlock()
 	}
 
@@ -245,7 +245,7 @@ func doPlaceholderSubstitutions(
 
 	// Restore escaped placeholders
 	for marker, literal := range escapedPlaceholders {
-		message = strings.Replace(message, marker, literal, -1)
+		message = strings.ReplaceAll(message, marker, literal)
 	}
 
 	return message
@@ -587,9 +587,6 @@ var substitutions = map[string]PlaceholderSubstitutionFunc{
 		return strconv.Itoa(int(effective))
 	},
 	"rating_count": func(ctx context.Context, _ *worker.Context, ticket database.Ticket) string {
-		ctx, cancel := context.WithTimeout(context.Background(), substitutionTimeout)
-		defer cancel()
-
 		ratingCount, _ := dbclient.Client.ServiceRatings.GetCount(ctx, ticket.GuildId)
 		return strconv.Itoa(ratingCount)
 	},

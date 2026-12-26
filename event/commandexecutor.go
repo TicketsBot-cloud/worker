@@ -51,7 +51,6 @@ func executeCommand(
 
 		// Execute tag
 		cmd = tags.NewTagAliasCommand(tag)
-		ok = true
 	}
 
 	options := data.Data.Options

@@ -37,12 +37,17 @@ func (h *AdminDebugServerRecacheHandler) Properties() registry.Properties {
 func (h *AdminDebugServerRecacheHandler) Execute(ctx *context.ButtonContext) {
 	if !utils.IsBotHelper(ctx, ctx.UserId()) {
 		ctx.ReplyRaw(customisation.Red, "Error", "You do not have permission to use this button.")
+		return
 	}
 
-	guildId, err := strconv.ParseUint(strings.Replace(ctx.InteractionData.CustomId, "admin_debug_recache_", "", -1), 10, 64)
+	guildId, err := strconv.ParseUint(strings.ReplaceAll(ctx.InteractionData.CustomId, "admin_debug_recache_", ""), 10, 64)
+	if err != nil {
+		ctx.HandleError(err)
+		return
+	}
 
 	if onCooldown, cooldownTime := redis.GetRecacheCooldown(guildId); onCooldown {
-		ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+		_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 			utils.BuildAdminContainerWithComponents(
 				ctx,
 				customisation.Red,
@@ -58,8 +63,14 @@ func (h *AdminDebugServerRecacheHandler) Execute(ctx *context.ButtonContext) {
 	currentTime := time.Now()
 
 	// purge cache
-	ctx.Worker().Cache.DeleteGuild(ctx, guildId)
-	ctx.Worker().Cache.DeleteGuildRoles(ctx, guildId)
+	if err := ctx.Worker().Cache.DeleteGuild(ctx, guildId); err != nil {
+		ctx.HandleError(err)
+		return
+	}
+	if err := ctx.Worker().Cache.DeleteGuildRoles(ctx, guildId); err != nil {
+		ctx.HandleError(err)
+		return
+	}
 
 	worker, err := utils.WorkerForGuild(ctx, ctx.Worker(), guildId)
 	if err != nil {
@@ -85,7 +96,7 @@ func (h *AdminDebugServerRecacheHandler) Execute(ctx *context.ButtonContext) {
 		return
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerWithComponents(
 			ctx,
 			customisation.Orange,

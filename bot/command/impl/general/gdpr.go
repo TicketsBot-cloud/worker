@@ -165,7 +165,7 @@ func requireGDPRWorker(ctx registry.CommandContext, locale *i18n.Locale) bool {
 	}
 
 	container := utils.BuildGDPRWorkerOfflineView(ctx, locale)
-	ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{container}))
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{container}))
 	return false
 }
 

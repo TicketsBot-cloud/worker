@@ -48,7 +48,8 @@ func (h *PremiumKeyOpenHandler) Execute(ctx *context.SelectMenuContext) {
 	}
 
 	option := ctx.InteractionData.Values[0]
-	if option == "patreon" {
+	switch option {
+	case "patreon":
 		entitlement, err := dbclient.Client.LegacyPremiumEntitlements.GetUserTier(ctx, ctx.UserId(), premium.PatreonGracePeriod)
 		if err != nil {
 			ctx.HandleError(err)
@@ -66,9 +67,9 @@ func (h *PremiumKeyOpenHandler) Execute(ctx *context.SelectMenuContext) {
 
 			ctx.Edit(res)
 		}
-	} else if option == "discord" {
+	case "discord":
 		ctx.Edit(prem.BuildDiscordNotFoundMessage(ctx))
-	} else if option == "key" {
+	case "key":
 		ctx.Modal(button.ResponseModal{
 			Data: prem.BuildKeyModal(ctx.GuildId()),
 		})
@@ -81,8 +82,8 @@ func (h *PremiumKeyOpenHandler) Execute(ctx *context.SelectMenuContext) {
 		})))
 
 		ctx.EditWithComponents(customisation.Green, i18n.TitlePremium, i18n.MessagePremiumOpenFormDescription, components)
-	} else {
-		ctx.HandleError(fmt.Errorf("Invalid premium purchase method: %s", option))
+	default:
+		ctx.HandleError(fmt.Errorf("invalid premium purchase method: %s", option))
 		return
 	}
 }

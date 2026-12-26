@@ -120,7 +120,7 @@ func (h *AdminDebugServerUserTicketsModalSubmitHandler) Execute(ctx *context.Mod
 		return
 	}
 
-	ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerRaw(
 			ctx,
 			customisation.Green,

@@ -90,7 +90,7 @@ func (h *WhitelabelResyncHandler) Execute(ctx *context.ButtonContext) {
 		return
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 		utils.BuildContainerWithComponents(
 			ctx,
 			customisation.Green,

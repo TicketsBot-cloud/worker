@@ -61,7 +61,7 @@ func buildPaginatedField(cmd registry.CommandContext, entries []uint64, page int
 		content.WriteString("\n")
 	}
 	for i := lower; i < upper; i++ {
-		content.WriteString(fmt.Sprintf(format, entries[i], entries[i]))
+		fmt.Fprintf(&content, format, entries[i], entries[i])
 	}
 	return label, strings.TrimSuffix(content.String(), "\n")
 }

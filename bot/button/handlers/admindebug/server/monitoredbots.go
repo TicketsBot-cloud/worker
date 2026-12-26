@@ -35,7 +35,7 @@ func (h *AdminDebugServerMonitoredBotsHandler) Properties() registry.Properties 
 }
 
 func (h *AdminDebugServerMonitoredBotsHandler) Execute(ctx *context.ButtonContext) {
-	guildId, err := strconv.ParseUint(strings.Replace(ctx.InteractionData.CustomId, "admin_debug_monitored_bots_", "", -1), 10, 64)
+	guildId, err := strconv.ParseUint(strings.ReplaceAll(ctx.InteractionData.CustomId, "admin_debug_monitored_bots_", ""), 10, 64)
 	if err != nil {
 		ctx.HandleError(err)
 		return
@@ -71,7 +71,7 @@ func (h *AdminDebugServerMonitoredBotsHandler) Execute(ctx *context.ButtonContex
 		message.WriteString("No monitored bots configured.")
 	}
 
-	ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerRaw(
 			ctx,
 			customisation.Orange,

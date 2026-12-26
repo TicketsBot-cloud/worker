@@ -33,7 +33,7 @@ func (ctx *Context) GetChannel(channelId uint64) (channel.Channel, error) {
 	channel, err := rest.GetChannel(context.Background(), ctx.Token, ctx.RateLimiter, channelId)
 
 	if shouldCache && err == nil {
-		go ctx.Cache.StoreChannel(context.Background(), channel)
+		go func() { _ = ctx.Cache.StoreChannel(context.Background(), channel) }()
 	}
 
 	return channel, err
@@ -42,8 +42,9 @@ func (ctx *Context) GetChannel(channelId uint64) (channel.Channel, error) {
 func (ctx *Context) ModifyChannel(reqCtx context.Context, channelId uint64, data rest.ModifyChannelData) (channel.Channel, error) {
 	channel, err := rest.ModifyChannel(reqCtx, ctx.Token, ctx.RateLimiter, channelId, data)
 
-	if ctx.Cache.Options().Channels && err != nil {
-		go ctx.Cache.StoreChannel(context.Background(), channel)
+	archived := channel.ThreadMetadata != nil && channel.ThreadMetadata.Archived
+	if ctx.Cache.Options().Channels && err == nil && !archived {
+		go func() { _ = ctx.Cache.StoreChannel(context.Background(), channel) }()
 	}
 
 	return channel, err
@@ -244,7 +245,7 @@ func (ctx *Context) ListGuildEmojis(guildId uint64) ([]emoji.Emoji, error) {
 	emojis, err := rest.ListGuildEmojis(context.Background(), ctx.Token, ctx.RateLimiter, guildId)
 
 	if shouldCacheEmoji && err == nil {
-		go ctx.Cache.StoreEmojis(context.Background(), emojis, guildId)
+		go func() { _ = ctx.Cache.StoreEmojis(context.Background(), emojis, guildId) }()
 	}
 
 	return emojis, err
@@ -264,7 +265,7 @@ func (ctx *Context) GetGuildEmoji(guildId uint64, emojiId uint64) (emoji.Emoji, 
 	emoji, err := rest.GetGuildEmoji(context.Background(), ctx.Token, ctx.RateLimiter, guildId, emojiId)
 
 	if shouldCache && err == nil {
-		go ctx.Cache.StoreEmoji(context.Background(), emoji, guildId)
+		go func() { _ = ctx.Cache.StoreEmoji(context.Background(), emoji, guildId) }()
 	}
 
 	return emoji, err
@@ -297,7 +298,7 @@ func (ctx *Context) GetGuild(guildId uint64) (guild.Guild, error) {
 
 	guild, err := rest.GetGuild(context.Background(), ctx.Token, ctx.RateLimiter, guildId)
 	if err == nil {
-		go ctx.Cache.StoreGuild(context.Background(), guild)
+		go func() { _ = ctx.Cache.StoreGuild(context.Background(), guild) }()
 	}
 
 	return guild, err
@@ -330,7 +331,7 @@ func (ctx *Context) GetGuildChannels(guildId uint64) ([]channel.Channel, error) 
 	channels, err := rest.GetGuildChannels(context.Background(), ctx.Token, ctx.RateLimiter, guildId)
 
 	if shouldCache && err == nil {
-		go ctx.Cache.StoreChannels(context.Background(), channels)
+		go func() { _ = ctx.Cache.StoreChannels(context.Background(), channels) }()
 	}
 
 	return channels, err
@@ -360,7 +361,7 @@ func (ctx *Context) GetGuildMember(guildId, userId uint64) (member.Member, error
 	member, err := rest.GetGuildMember(context.Background(), ctx.Token, ctx.RateLimiter, guildId, userId)
 
 	if cacheGuilds && err == nil {
-		go ctx.Cache.StoreMember(context.Background(), member, guildId)
+		go func() { _ = ctx.Cache.StoreMember(context.Background(), member, guildId) }()
 	}
 
 	return member, err
@@ -369,7 +370,7 @@ func (ctx *Context) GetGuildMember(guildId, userId uint64) (member.Member, error
 func (ctx *Context) SearchGuildMembers(guildId uint64, data rest.SearchGuildMembersData) ([]member.Member, error) {
 	members, err := rest.SearchGuildMembers(context.Background(), ctx.Token, ctx.RateLimiter, guildId, data)
 	if err == nil {
-		go ctx.Cache.StoreMembers(context.Background(), members, guildId)
+		go func() { _ = ctx.Cache.StoreMembers(context.Background(), members, guildId) }()
 	}
 
 	return members, err
@@ -378,7 +379,7 @@ func (ctx *Context) SearchGuildMembers(guildId uint64, data rest.SearchGuildMemb
 func (ctx *Context) ListGuildMembers(guildId uint64, data rest.ListGuildMembersData) ([]member.Member, error) {
 	members, err := rest.ListGuildMembers(context.Background(), ctx.Token, ctx.RateLimiter, guildId, data)
 	if err == nil {
-		go ctx.Cache.StoreMembers(context.Background(), members, guildId)
+		go func() { _ = ctx.Cache.StoreMembers(context.Background(), members, guildId) }()
 	}
 
 	return members, err
@@ -434,7 +435,7 @@ func (ctx *Context) GetGuildRoles(guildId uint64) ([]guild.Role, error) {
 	roles, err := rest.GetGuildRoles(context.Background(), ctx.Token, ctx.RateLimiter, guildId)
 
 	if shouldCache && err == nil {
-		go ctx.Cache.StoreRoles(context.Background(), roles, guildId)
+		go func() { _ = ctx.Cache.StoreRoles(context.Background(), roles, guildId) }()
 	}
 
 	return roles, err
@@ -525,7 +526,7 @@ func (ctx *Context) GetCurrentUser() (user.User, error) {
 	self, err := rest.GetCurrentUser(context.Background(), ctx.Token, ctx.RateLimiter)
 
 	if err == nil {
-		go ctx.Cache.StoreSelf(context.Background(), self)
+		go func() { _ = ctx.Cache.StoreSelf(context.Background(), self) }()
 	}
 
 	return self, err
@@ -546,7 +547,7 @@ func (ctx *Context) GetUser(userId uint64) (user.User, error) {
 	user, err := rest.GetUser(context.Background(), ctx.Token, ctx.RateLimiter, userId)
 
 	if shouldCache && err == nil {
-		go ctx.Cache.StoreUser(context.Background(), user)
+		go func() { _ = ctx.Cache.StoreUser(context.Background(), user) }()
 	}
 
 	return user, err

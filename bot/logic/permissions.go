@@ -45,7 +45,7 @@ func HasPermissionForTicket(ctx context.Context, worker *worker.Context, ticket 
 		}
 
 		if tmp.PanelId == 0 {
-			return false, errors.New("Panel not found")
+			return false, errors.New("panel not found")
 		}
 
 		panel = &tmp

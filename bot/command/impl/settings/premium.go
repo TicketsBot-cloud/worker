@@ -84,7 +84,7 @@ func (PremiumCommand) Execute(ctx registry.CommandContext) {
 			}, buttons...)
 		}
 
-		ctx.ReplyWith(command.NewEphemeralEmbedMessageResponseWithComponents(
+		_, _ = ctx.ReplyWith(command.NewEphemeralEmbedMessageResponseWithComponents(
 			premiumEmbed,
 			utils.Slice(component.BuildActionRow(buttons...)),
 		))
@@ -103,7 +103,7 @@ func (PremiumCommand) Execute(ctx registry.CommandContext) {
 			Inline: false,
 		})
 
-		ctx.ReplyWith(command.NewEphemeralEmbedMessageResponseWithComponents(
+		_, _ = ctx.ReplyWith(command.NewEphemeralEmbedMessageResponseWithComponents(
 			utils.BuildEmbed(ctx, customisation.Green, i18n.TitlePremium, i18n.MessagePremiumAbout, fields, fmt.Sprintf("%s/premium", config.Conf.Bot.FrontpageUrl)),
 			utils.Slice(
 				component.BuildActionRow(

@@ -34,7 +34,7 @@ func (h *AdminDebugServerPermissionsHandler) Properties() registry.Properties {
 }
 
 func (h *AdminDebugServerPermissionsHandler) Execute(ctx *context.ButtonContext) {
-	guildId, err := strconv.ParseUint(strings.Replace(ctx.InteractionData.CustomId, "admin_debug_permissions_", "", -1), 10, 64)
+	guildId, err := strconv.ParseUint(strings.ReplaceAll(ctx.InteractionData.CustomId, "admin_debug_permissions_", ""), 10, 64)
 	if err != nil {
 		ctx.HandleError(err)
 		return

@@ -33,7 +33,7 @@ func (h *AdminDebugServerUserTicketsHandler) Properties() registry.Properties {
 }
 
 func (h *AdminDebugServerUserTicketsHandler) Execute(ctx *context.ButtonContext) {
-	guildId, err := strconv.ParseUint(strings.Replace(ctx.InteractionData.CustomId, "admin_debug_user_tickets_", "", -1), 10, 64)
+	guildId, err := strconv.ParseUint(strings.ReplaceAll(ctx.InteractionData.CustomId, "admin_debug_user_tickets_", ""), 10, 64)
 	if err != nil {
 		ctx.HandleError(err)
 		return

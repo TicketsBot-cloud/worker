@@ -20,11 +20,11 @@ func OnGuildUpdate(worker *worker.Context, e events.GuildUpdate) {
 	defer span.Finish()
 
 	// Get the cached guild owner to detect ownership changes
-	oldOwnerId, err := worker.Cache.GetGuildOwner(ctx, e.Guild.Id)
+	oldOwnerId, err := worker.Cache.GetGuildOwner(ctx, e.Id)
 	if err != nil {
 		if errors.Is(err, cache.ErrNotFound) {
 			// If we don't have a cached owner, just add the current one as admin
-			if err := dbclient.Client.Permissions.AddAdmin(ctx, e.Guild.Id, e.Guild.OwnerId); err != nil {
+			if err := dbclient.Client.Permissions.AddAdmin(ctx, e.Id, e.OwnerId); err != nil {
 				sentry.Error(err)
 			}
 			return
@@ -34,18 +34,18 @@ func OnGuildUpdate(worker *worker.Context, e events.GuildUpdate) {
 	}
 
 	// Check if ownership changed
-	if oldOwnerId != e.Guild.OwnerId {
+	if oldOwnerId != e.OwnerId {
 		// Add new owner as ticket admin
-		if err := dbclient.Client.Permissions.AddAdmin(ctx, e.Guild.Id, e.Guild.OwnerId); err != nil {
+		if err := dbclient.Client.Permissions.AddAdmin(ctx, e.Id, e.OwnerId); err != nil {
 			sentry.Error(err)
 		}
 
 		// Remove old owner as ticket admin and support
 		// Note: They may still have admin/support access through their roles with Administrator permission
-		if err := dbclient.Client.Permissions.RemoveAdmin(ctx, e.Guild.Id, oldOwnerId); err != nil {
+		if err := dbclient.Client.Permissions.RemoveAdmin(ctx, e.Id, oldOwnerId); err != nil {
 			sentry.Error(err)
 		}
-		if err := dbclient.Client.Permissions.RemoveSupport(ctx, e.Guild.Id, oldOwnerId); err != nil {
+		if err := dbclient.Client.Permissions.RemoveSupport(ctx, e.Id, oldOwnerId); err != nil {
 			sentry.Error(err)
 		}
 	}

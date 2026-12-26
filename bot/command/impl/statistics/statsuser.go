@@ -120,7 +120,7 @@ func (StatsUserCommand) Execute(ctx registry.CommandContext, userId uint64) {
 
 		mainStats := []string{
 			fmt.Sprintf("**Username**: %s", member.User.Username),
-			fmt.Sprintf("**Permission Level**: Regular"),
+			"**Permission Level**: Regular",
 			fmt.Sprintf("**Is Blacklisted**: %s", strconv.FormatBool(isBlacklisted)),
 			fmt.Sprintf("**Total Tickets**: %d", totalTickets),
 			fmt.Sprintf("**Open Tickets**: %s", formatOpenTickets(openTickets, ticketLimit)),
@@ -154,7 +154,7 @@ func (StatsUserCommand) Execute(ctx registry.CommandContext, userId uint64) {
 			}
 		}
 
-		ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents(utils.Slice(component.BuildContainer(component.Container{
+		_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents(utils.Slice(component.BuildContainer(component.Container{
 			Components: topSection,
 		}))))
 		span.Finish()
@@ -397,7 +397,7 @@ func (StatsUserCommand) Execute(ctx registry.CommandContext, userId uint64) {
 			}),
 		}...)
 
-		ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents(utils.Slice(component.BuildContainer(component.Container{
+		_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents(utils.Slice(component.BuildContainer(component.Container{
 			Components: innerComponents,
 		}))))
 

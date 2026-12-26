@@ -118,7 +118,7 @@ func ValidatePanelAccess(ctx registry.InteractionContext, panel database.Panel) 
 				outOfHoursWarningColour = outOfHoursColour
 			default:
 				embed := utils.BuildEmbedRaw(outOfHoursColour, outOfHoursTitle, outOfHoursMessage, nil, ctx.PremiumTier())
-				ctx.ReplyWith(command.NewEphemeralEmbedMessageResponse(embed))
+				_, _ = ctx.ReplyWith(command.NewEphemeralEmbedMessageResponse(embed))
 				return false, nil, nil, nil, nil
 			}
 		}

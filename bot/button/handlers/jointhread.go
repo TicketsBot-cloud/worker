@@ -52,7 +52,7 @@ func (h *JoinThreadHandler) Execute(ctx *context.ButtonContext) {
 	}
 
 	if !ticket.IsThread {
-		ctx.HandleError(errors.New("Ticket is not a thread"))
+		ctx.HandleError(errors.New("ticket is not a thread"))
 		return
 	}
 
@@ -66,7 +66,7 @@ func (h *JoinThreadHandler) Execute(ctx *context.ButtonContext) {
 	}
 
 	if ticket.ChannelId == nil {
-		ctx.HandleError(errors.New("Ticket channel not found"))
+		ctx.HandleError(errors.New("ticket channel not found"))
 		return
 	}
 

@@ -108,13 +108,12 @@ func (h *LabelChangeSubmitHandler) getLabels(ctx *commandcontext.ModalContext) (
 
 	// Get the reason
 	if len(data.Components) == 0 { // No action rows
-		return nil, fmt.Errorf("No action rows found in modal components")
+		return nil, fmt.Errorf("no action rows found in modal components")
 	}
 
 	labelObject := data.Components[0]
 	if len(labelObject.Components) == 0 && labelObject.Component == nil { // Text input missing
-		ctx.HandleError(fmt.Errorf("Modal missing text input"))
-		return nil, fmt.Errorf("Modal missing text input")
+		return nil, fmt.Errorf("modal missing text input")
 	}
 
 	var selectMenu interaction.ModalSubmitInteractionComponentData
@@ -126,14 +125,14 @@ func (h *LabelChangeSubmitHandler) getLabels(ctx *commandcontext.ModalContext) (
 	}
 
 	if selectMenu.CustomId != "labels" {
-		return nil, fmt.Errorf("Text input custom ID mismatch")
+		return nil, fmt.Errorf("text input custom ID mismatch")
 	}
 
 	var labelInts []int
 	for _, label := range selectMenu.Values {
 		labelInt, err := strconv.Atoi(label)
 		if err != nil {
-			return nil, fmt.Errorf("Invalid label ID: %s", label)
+			return nil, fmt.Errorf("invalid label ID: %s", label)
 		}
 
 		labelInts = append(labelInts, labelInt)

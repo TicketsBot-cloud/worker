@@ -65,7 +65,7 @@ func (AdminGenPremiumCommand) Execute(ctx registry.CommandContext, skuIdRaw stri
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
 		defer cancel()
 
-		tx.Rollback(ctx)
+		_ = tx.Rollback(ctx)
 	}()
 
 	sku, err := dbclient.Client.SubscriptionSkus.GetSku(ctx, tx, skuId)
@@ -110,7 +110,7 @@ func (AdminGenPremiumCommand) Execute(ctx registry.CommandContext, skuIdRaw stri
 		return
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents(utils.Slice(
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents(utils.Slice(
 		utils.BuildAdminContainerRaw(
 			ctx,
 			customisation.Orange,

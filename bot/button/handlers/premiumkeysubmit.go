@@ -54,7 +54,7 @@ func (h *PremiumKeySubmitHandler) Execute(ctx *commandcontext.ModalContext) {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
 		defer cancel()
 
-		tx.Rollback(ctx)
+		_ = tx.Rollback(ctx)
 	}()
 
 	length, skuId, ok, err := dbclient.Client.PremiumKeys.Delete(ctx, tx, parsed)

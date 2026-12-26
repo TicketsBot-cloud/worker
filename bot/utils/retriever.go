@@ -47,6 +47,6 @@ func (wr WorkerRetriever) GetGuildOwner(ctx context.Context, guildId uint64) (ui
 		return 0, err
 	}
 
-	go wr.ctx.Cache.StoreGuild(ctx, guild)
+	go func() { _ = wr.ctx.Cache.StoreGuild(ctx, guild) }()
 	return guild.OwnerId, nil
 }

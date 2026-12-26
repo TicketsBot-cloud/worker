@@ -170,7 +170,7 @@ func (c *ModalContext) ToErrorContext() errorcontext.WorkerErrorContext {
 func (c *ModalContext) ReplyWith(response command.MessageResponse) (msg message.Message, err error) {
 	hasReplied := c.hasReplied.Swap(true)
 
-	if err := c.ReplyCounter.Try(); err != nil {
+	if err := c.Try(); err != nil {
 		return message.Message{}, err
 	}
 
@@ -185,7 +185,7 @@ func (c *ModalContext) ReplyWith(response command.MessageResponse) (msg message.
 			}
 		}
 	} else {
-		if time.Now().Sub(utils.SnowflakeToTime(c.interaction.Id)) > time.Minute*14 {
+		if time.Since(utils.SnowflakeToTime(c.interaction.Id)) > time.Minute*14 {
 			return
 		}
 

@@ -37,7 +37,7 @@ func (h *AdminDebugServerBlacklistReasonHandler) Properties() registry.Propertie
 
 func (h *AdminDebugServerBlacklistReasonHandler) Execute(ctx *context.ButtonContext) {
 	// Extract guild ID from custom ID
-	guildId, err := strconv.ParseUint(strings.Replace(ctx.InteractionData.CustomId, "admin_debug_blacklist_reason_", "", -1), 10, 64)
+	guildId, err := strconv.ParseUint(strings.ReplaceAll(ctx.InteractionData.CustomId, "admin_debug_blacklist_reason_", ""), 10, 64)
 	if err != nil {
 		ctx.HandleError(err)
 		return
@@ -126,7 +126,7 @@ func (h *AdminDebugServerBlacklistReasonHandler) Execute(ctx *context.ButtonCont
 		message += "\n\n**Server is not Blacklisted**"
 	}
 
-	ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerRaw(
 			ctx,
 			customisation.Red,

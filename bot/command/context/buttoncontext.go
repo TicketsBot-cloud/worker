@@ -110,7 +110,7 @@ func (c *ButtonContext) ToErrorContext() errorcontext.WorkerErrorContext {
 func (c *ButtonContext) ReplyWith(response command.MessageResponse) (msg message.Message, err error) {
 	//hasReplied := c.hasReplied.Swap(true)
 
-	if err := c.ReplyCounter.Try(); err != nil {
+	if err := c.Try(); err != nil {
 		return message.Message{}, err
 	}
 

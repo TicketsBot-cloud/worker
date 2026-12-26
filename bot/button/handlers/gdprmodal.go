@@ -13,7 +13,6 @@ import (
 	"github.com/TicketsBot-cloud/worker/bot/button/registry"
 	"github.com/TicketsBot-cloud/worker/bot/button/registry/matcher"
 	"github.com/TicketsBot-cloud/worker/bot/command/context"
-	cmdcontext "github.com/TicketsBot-cloud/worker/bot/command/context"
 	"github.com/TicketsBot-cloud/worker/bot/customisation"
 	"github.com/TicketsBot-cloud/worker/bot/dbclient"
 	"github.com/TicketsBot-cloud/worker/bot/utils"
@@ -25,7 +24,7 @@ type guildInfo struct {
 	Name    string
 }
 
-func getOwnedGuilds(ctx *cmdcontext.ButtonContext, userId uint64) ([]guildInfo, error) {
+func getOwnedGuilds(ctx *context.ButtonContext, userId uint64) ([]guildInfo, error) {
 	ownedGuildIds, err := ctx.Worker().Cache.GetGuildIdsByOwner(ctx, userId)
 	if err != nil {
 		return nil, err
@@ -34,7 +33,7 @@ func getOwnedGuilds(ctx *cmdcontext.ButtonContext, userId uint64) ([]guildInfo, 
 	return guildInfos(ctx, ownedGuildIds), nil
 }
 
-func getOwnedGuildsWithTranscripts(ctx *cmdcontext.ButtonContext, userId uint64) ([]guildInfo, error) {
+func getOwnedGuildsWithTranscripts(ctx *context.ButtonContext, userId uint64) ([]guildInfo, error) {
 	ownedGuildIds, err := ctx.Worker().Cache.GetGuildIdsByOwner(ctx, userId)
 	if err != nil {
 		return nil, err
@@ -48,7 +47,7 @@ func getOwnedGuildsWithTranscripts(ctx *cmdcontext.ButtonContext, userId uint64)
 	return guildInfos(ctx, guildIds), nil
 }
 
-func getGuildsWithUserMessages(ctx *cmdcontext.ButtonContext, userId uint64) ([]guildInfo, error) {
+func getGuildsWithUserMessages(ctx *context.ButtonContext, userId uint64) ([]guildInfo, error) {
 	refs, err := dbclient.Client.Tickets.GetUserTranscriptRefs(ctx, userId)
 	if err != nil {
 		return nil, err
@@ -57,7 +56,7 @@ func getGuildsWithUserMessages(ctx *cmdcontext.ButtonContext, userId uint64) ([]
 	return guildInfos(ctx, database.TranscriptRefGuildIds(refs)), nil
 }
 
-func guildInfos(ctx *cmdcontext.ButtonContext, guildIds []uint64) []guildInfo {
+func guildInfos(ctx *context.ButtonContext, guildIds []uint64) []guildInfo {
 	names := utils.FetchGuildNames(ctx, guildIds)
 	guilds := make([]guildInfo, len(guildIds))
 	for i, guildId := range guildIds {

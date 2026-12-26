@@ -21,7 +21,7 @@ type CloseReasonUpdatePayload struct {
 
 func ListenCloseReasonUpdate() {
 	pubsub := redis.Client.Subscribe(context.Background(), closeReasonUpdateChannel)
-	defer pubsub.Close()
+	defer func() { _ = pubsub.Close() }()
 
 	for msg := range pubsub.Channel() {
 		msg := msg

@@ -77,7 +77,7 @@ func (h *MultiPanelHandler) Execute(ctx *context.SelectMenuContext) {
 			}
 
 			if !ok {
-				ctx.HandleError(errors.New("Form not found"))
+				ctx.HandleError(errors.New("form not found"))
 				return
 			}
 

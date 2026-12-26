@@ -1,6 +1,8 @@
 package registry
 
 import (
+	"context"
+
 	permcache "github.com/TicketsBot-cloud/common/permission"
 	"github.com/TicketsBot-cloud/common/premium"
 	"github.com/TicketsBot-cloud/database"
@@ -17,7 +19,6 @@ import (
 	"github.com/TicketsBot-cloud/worker/bot/customisation"
 	"github.com/TicketsBot-cloud/worker/bot/errorcontext"
 	"github.com/TicketsBot-cloud/worker/i18n"
-	"golang.org/x/net/context"
 )
 
 type CommandContext interface {

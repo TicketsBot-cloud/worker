@@ -84,7 +84,7 @@ func GetMessage(locale *Locale, id MessageId, format ...interface{}) string {
 			if !ok || value == "" {
 				return fmt.Sprintf("error: translation for `%s` is missing", id)
 			}
-			return fmt.Sprintf(strings.Replace(value, "\\n", "\n", -1), format...)
+			return fmt.Sprintf(strings.ReplaceAll(value, "\\n", "\n"), format...)
 		}
 
 		// Check if locale has a parent language
@@ -98,7 +98,7 @@ func GetMessage(locale *Locale, id MessageId, format ...interface{}) string {
 		return GetMessage(LocaleEnglish, id, format...)
 	}
 
-	return fmt.Sprintf(strings.Replace(value, "\\n", "\n", -1), format...)
+	return fmt.Sprintf(strings.ReplaceAll(value, "\\n", "\n"), format...)
 }
 
 func GetMessageFromGuild(guildId uint64, id MessageId, format ...interface{}) string {

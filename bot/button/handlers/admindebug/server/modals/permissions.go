@@ -256,7 +256,7 @@ func checkServerWidePermissions(worker *w.Context, guildId uint64, botMember mem
 	if len(missing) > 0 {
 		result.WriteString("**Missing Permissions:**\n")
 		for _, p := range missing {
-			result.WriteString(fmt.Sprintf("- `%s`\n", p))
+			fmt.Fprintf(&result, "- `%s`\n", p)
 		}
 	} else {
 		result.WriteString("All required permissions are present\n")
@@ -363,11 +363,11 @@ func checkChannelPermissions(worker *w.Context, channelId uint64, botMember memb
 	}
 
 	var result strings.Builder
-	result.WriteString(fmt.Sprintf("**%s** (`#%s`)\n", label, channel.Name))
+	fmt.Fprintf(&result, "**%s** (`#%s`)\n", label, channel.Name)
 	if len(missing) > 0 {
 		result.WriteString("**Missing Permissions:**\n")
 		for _, p := range missing {
-			result.WriteString(fmt.Sprintf("- `%s`\n", p))
+			fmt.Fprintf(&result, "- `%s`\n", p)
 		}
 	} else {
 		result.WriteString("All required permissions are present\n")

@@ -46,7 +46,7 @@ func (AdminRecacheCommand) Execute(ctx registry.CommandContext, guildIdRaw strin
 	}
 
 	if onCooldown, cooldownTime := redis.GetRecacheCooldown(guildId); onCooldown {
-		ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+		_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 			utils.BuildAdminContainerWithComponents(
 				ctx,
 				customisation.Red,
@@ -63,8 +63,14 @@ func (AdminRecacheCommand) Execute(ctx registry.CommandContext, guildIdRaw strin
 	currentTime := time.Now()
 
 	// purge cache
-	ctx.Worker().Cache.DeleteGuild(ctx, guildId)
-	ctx.Worker().Cache.DeleteGuildRoles(ctx, guildId)
+	if err := ctx.Worker().Cache.DeleteGuild(ctx, guildId); err != nil {
+		ctx.HandleError(err)
+		return
+	}
+	if err := ctx.Worker().Cache.DeleteGuildRoles(ctx, guildId); err != nil {
+		ctx.HandleError(err)
+		return
+	}
 
 	// re-cache
 	worker, err := utils.WorkerForGuild(ctx, ctx.Worker(), guildId)
@@ -90,7 +96,7 @@ func (AdminRecacheCommand) Execute(ctx registry.CommandContext, guildIdRaw strin
 		return
 	}
 
-	ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
+	_, _ = ctx.ReplyWith(command.NewMessageResponseWithComponents([]component.Component{
 		utils.BuildAdminContainerWithComponents(
 			ctx,
 			customisation.Orange,

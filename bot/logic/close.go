@@ -280,7 +280,14 @@ func CloseTicket(ctx context.Context, cmd registry.CommandContext, reason *strin
 
 	// Save space - delete the webhook
 	if !ticket.IsThread {
-		go dbclient.Client.Webhooks.Delete(ctx, cmd.GuildId(), ticket.Id)
+		go func() {
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+			defer cancel()
+
+			if err := dbclient.Client.Webhooks.Delete(ctx, cmd.GuildId(), ticket.Id); err != nil {
+				sentry.ErrorWithContext(err, errorContext)
+			}
+		}()
 	}
 
 	if err := dbclient.Client.CloseRequest.Delete(ctx, ticket.GuildId, ticket.Id); err != nil {

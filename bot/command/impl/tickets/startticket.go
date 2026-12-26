@@ -66,8 +66,8 @@ func (StartTicketCommand) Execute(ctx registry.CommandContext) {
 	messageId := interaction.Interaction.Data.TargetId
 
 	msg, ok := interaction.ResolvedMessage(messageId)
-	if err != nil {
-		ctx.HandleError(errors.New("Message missing from resolved data"))
+	if !ok {
+		ctx.HandleError(errors.New("message missing from resolved data"))
 		return
 	}
 

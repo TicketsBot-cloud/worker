@@ -54,7 +54,8 @@ func (c RemoveAdminCommand) Execute(ctx registry.CommandContext, id uint64) {
 		return
 	}
 
-	if mentionableType == context.MentionableTypeUser {
+	switch mentionableType {
+	case context.MentionableTypeUser:
 		// get guild object
 		guild, err := ctx.Worker().GetGuild(ctx.GuildId())
 		if err != nil {
@@ -81,7 +82,7 @@ func (c RemoveAdminCommand) Execute(ctx registry.CommandContext, id uint64) {
 			ctx.HandleError(err)
 			return
 		}
-	} else if mentionableType == context.MentionableTypeRole {
+	case context.MentionableTypeRole:
 		if err := dbclient.Client.RolePermissions.RemoveAdmin(ctx, ctx.GuildId(), id); err != nil {
 			ctx.HandleError(err)
 			return
@@ -91,7 +92,7 @@ func (c RemoveAdminCommand) Execute(ctx registry.CommandContext, id uint64) {
 			ctx.HandleError(err)
 			return
 		}
-	} else {
+	default:
 		ctx.HandleError(fmt.Errorf("infallible"))
 		return
 	}
@@ -103,7 +104,7 @@ func (c RemoveAdminCommand) Execute(ctx registry.CommandContext, id uint64) {
 		mention = fmt.Sprintf("<@&%d>", id)
 	}
 
-	ctx.ReplyWith(command.NewEphemeralEmbedMessageResponse(
+	_, _ = ctx.ReplyWith(command.NewEphemeralEmbedMessageResponse(
 		utils.BuildEmbed(ctx, customisation.Green, i18n.TitleRemoveAdmin, i18n.MessageRemoveAdminSuccess, nil, mention),
 	))
 

@@ -48,7 +48,7 @@ func (EditCommand) Execute(ctx registry.CommandContext) {
 		return
 	}
 
-	ctx.ReplyWith(command.MessageResponse{
+	_, _ = ctx.ReplyWith(command.MessageResponse{
 		Flags: message.SumFlags(message.FlagComponentsV2),
 		Components: []component.Component{
 			component.BuildContainer(component.Container{

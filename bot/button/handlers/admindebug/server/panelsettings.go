@@ -34,7 +34,7 @@ func (h *AdminDebugServerPanelSettingsHandler) Properties() registry.Properties 
 }
 
 func (h *AdminDebugServerPanelSettingsHandler) Execute(ctx *context.ButtonContext) {
-	guildId, err := strconv.ParseUint(strings.Replace(ctx.InteractionData.CustomId, "admin_debug_panel_settings_", "", -1), 10, 64)
+	guildId, err := strconv.ParseUint(strings.ReplaceAll(ctx.InteractionData.CustomId, "admin_debug_panel_settings_", ""), 10, 64)
 	if err != nil {
 		ctx.HandleError(err)
 		return

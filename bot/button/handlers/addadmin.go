@@ -72,7 +72,8 @@ func (h *AddAdminHandler) Execute(ctx *context.ButtonContext) {
 		return
 	}
 
-	if mentionableType == context.MentionableTypeUser {
+	switch mentionableType {
+	case context.MentionableTypeUser:
 		// Guild owner doesn't need to be added
 		guild, err := ctx.Guild()
 		if err != nil {
@@ -99,7 +100,7 @@ func (h *AddAdminHandler) Execute(ctx *context.ButtonContext) {
 			ctx.HandleError(err)
 			return
 		}
-	} else if mentionableType == context.MentionableTypeRole {
+	case context.MentionableTypeRole:
 		if id == ctx.GuildId() {
 			ctx.Reply(customisation.Red, i18n.Error, i18n.MessageAddSupportEveryone)
 			return
@@ -114,7 +115,7 @@ func (h *AddAdminHandler) Execute(ctx *context.ButtonContext) {
 			ctx.HandleError(err)
 			return
 		}
-	} else {
+	default:
 		ctx.HandleError(fmt.Errorf("invalid mentionable type: %d", mentionableType))
 		return
 	}

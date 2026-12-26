@@ -335,7 +335,7 @@ func (StatsServerCommand) Execute(ctx registry.CommandContext) {
 		}),
 	}...)
 
-	ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents(utils.Slice(component.BuildContainer(component.Container{
+	_, _ = ctx.ReplyWith(command.NewEphemeralMessageResponseWithComponents(utils.Slice(component.BuildContainer(component.Container{
 		Components: innerComponents,
 	}))))
 

@@ -10,10 +10,12 @@ import (
 	"github.com/TicketsBot-cloud/gdl/rest/request"
 )
 
+type requestTimeKey struct{}
+
 func PreRequestHook(_ string, req *http.Request) {
 	ActiveHttpRequests.Inc()
 
-	ctx := context.WithValue(req.Context(), "rt", time.Now())
+	ctx := context.WithValue(req.Context(), requestTimeKey{}, time.Now())
 	*req = *req.WithContext(ctx)
 }
 
@@ -24,7 +26,7 @@ func PostRequestHook(res *http.Response, body []byte) {
 		return
 	}
 
-	if requestTime := res.Request.Context().Value("rt"); requestTime != nil {
+	if requestTime := res.Request.Context().Value(requestTimeKey{}); requestTime != nil {
 		duration := time.Since(requestTime.(time.Time))
 		HttpRequestDuration.Observe(duration.Seconds())
 	}
